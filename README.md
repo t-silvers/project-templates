@@ -38,7 +38,7 @@ copier copy --defaults gh:t-silvers/project-templates <dest> -d template=textual
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=shell -d project_name="My Tool"
 ```
 
-Zero-collision overlay (safe on any repo lacking `.github/workflows/ci.yml`, `renovate.json`, and `.gitattributes`):
+Zero-collision overlay (safe on any repo lacking `.github/workflows/ci.yml` and `.gitattributes`):
 
 ```sh
 copier copy --defaults gh:t-silvers/project-templates <repo-dir> -d template=github
@@ -68,14 +68,14 @@ See [`catalog.yaml`](catalog.yaml) for machine-readable routing metadata (`kind`
 5. Verify local-equals-CI checks are green before writing feature code: `task check`
 
 > [!NOTE]
-> Generated `github` overlay files (`.github/workflows/ci.yml` and `renovate.json`) reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) reusable workflow and Renovate preset. Starter `Taskfile.yml` files expose strictly repo-local primitives (`format`, `lint`, `test`, `check`, minimal domain verbs) and remain free of personal binaries (`plumb`) and agent tooling (`AGENTS.md`, `openspec/`, `apm.yml`).
+> Generated `github` overlay files (`.github/workflows/ci.yml` and `.gitattributes`) reference the public [`t-silvers/github-actions`](https://github.com/t-silvers/github-actions) reusable workflow. Renovate (`renovate.json`) is intentionally omitted from default scaffolding and added opt-in only for repos enrolled in automated dependency updates. Starter `Taskfile.yml` files expose strictly repo-local primitives (`format`, `lint`, `test`, `check`, minimal domain verbs) and remain free of personal binaries (`plumb`) and agent tooling (`AGENTS.md`, `openspec/`, `apm.yml`).
 
 ## Layout & Invariants
 
 - [`copier.yml`](copier.yml) — Template selector (`_subdirectory: 'templates/{{ template }}'`) and guarded questions (pure static rendering; zero `_tasks`, `_jinja_extensions`, `_migrations`, or `.copier-answers.yml`).
 - [`catalog.yaml`](catalog.yaml) — Machine-readable catalog verified 1:1 against `copier.yml` and executed directly by [`scripts/smoke.sh`](scripts/smoke.sh).
 - `templates/{python-base,python-pkg,dlt,dbt,report,jax,textual,shell}/` — Minimal Day-0 starters with plain (non-`.jinja`) `mise.toml` for native Renovate updates.
-- `templates/github/` — Zero-collision CI/Renovate overlay with plain `.github/workflows/ci.yml`.
+- `templates/github/` — Zero-collision CI and `.gitattributes` overlay with plain `.github/workflows/ci.yml`.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — Reusable CI plus 9-target smoke matrix (including fail-closed `plumb check`).
 
 ## Verification

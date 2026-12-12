@@ -12,7 +12,6 @@ fi
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 jactionlint_bin=$(mise -C "$repo_root" which jactionlint)
 zizmor_bin=$(mise -C "$repo_root" which zizmor)
-check_jsonschema_bin=$(mise -C "$repo_root" which check-jsonschema)
 yq_bin=$(mise -C "$repo_root" which yq)
 
 # Enforce 1:1 parity between catalog.yaml entries and copier.yml template choices.
@@ -101,9 +100,9 @@ if [ "$kind" = "overlay" ]; then
     run_generated_checks "$combo" "$tmp/mise-state-$base" "$tmp"
     (
       cd -- "$combo"
+      test ! -e renovate.json
       "$jactionlint_bin"
       "$zizmor_bin" --offline .
-      "$check_jsonschema_bin" -v --builtin-schema vendor.renovate renovate.json
     )
     run_plumb_fail_closed "$base" "$combo"
   done

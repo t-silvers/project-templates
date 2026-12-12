@@ -106,11 +106,10 @@ templates:
 
   - name: github
     kind: overlay
-    when_to_use: Adding standard reusable GitHub Actions CI, Renovate config, and .gitattributes to a new or existing repository with none of those files yet.
-    when_not_to_use: Repositories that already contain .github/workflows/ci.yml, renovate.json, or .gitattributes (merge manually instead of overwriting).
+    when_to_use: Adding standard reusable GitHub Actions CI and .gitattributes to a new or existing repository with neither file yet.
+    when_not_to_use: Repositories that already contain .github/workflows/ci.yml or .gitattributes (merge manually instead of overwriting).
     files_created:
       - .github/workflows/ci.yml
-      - renovate.json
       - .gitattributes
     copier_args:
       - -d
