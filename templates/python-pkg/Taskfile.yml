@@ -21,6 +21,11 @@ tasks:
     cmds:
       - uv run --locked pytest {{.CLI_ARGS}}
 
+  test:fast:
+    desc: Run fast unit tests (excluding slow markers)
+    cmds:
+      - uv run --locked pytest -m "not slow" {{.CLI_ARGS}}
+
   build:
     desc: Build source distribution and wheel into dist/
     cmds:

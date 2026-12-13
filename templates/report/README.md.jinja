@@ -1,6 +1,6 @@
 # {{ project_name | trim }}
 
-{{ (description | trim) or "Reproducible marimo notebook and LaTeX report." }}
+{{ (description | trim) or "Reproducible Quarto manuscript and reactive marimo report." }}
 
 > [!NOTE]
 > `tinytex` via `mise` supports macOS (arm64/x86_64) and Linux `x86_64` (not Linux `arm64`).
@@ -19,5 +19,8 @@ task check
 ```sh
 task notebook         # Interactive marimo editor
 task notebook:export  # Export notebooks/report.py -> build/report.html
-task paper:build      # Compile paper/main.tex -> build/main.pdf
+task paper:md         # Render paper/manuscript.qmd -> build/manuscript.md
+task paper:tex        # Render paper/manuscript.qmd -> build/manuscript.tex (Texifier-ready)
+task paper:pdf        # Compile paper/manuscript.qmd -> build/manuscript.pdf
+task paper:build      # Render Markdown, LaTeX, and PDF together
 ```

@@ -1,0 +1,20 @@
+{%- macro md_escape(s) -%}
+{%- for ch in s -%}
+{%- if ch in ['\\', '$', '*', '_', '[', ']', '`', '<', '>', '{', '}', '#', '~', '^'] -%}\{{ ch }}
+{%- else -%}{{ ch }}
+{%- endif -%}
+{%- endfor -%}
+{%- endmacro -%}
+---
+title: {{ (project_name | trim) | to_json }}
+bibliography: references.bib
+format:
+  pdf:
+    keep-tex: false
+  latex: default
+  gfm: default
+---
+
+## Overview
+
+{{ md_escape((description | trim) or "Reproducible analysis report.") }}

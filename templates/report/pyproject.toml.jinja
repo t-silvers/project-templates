@@ -21,11 +21,21 @@ target-version = "py314"
 extend-exclude = [".agents", "build"]
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM"]
+extend-select = ["I", "UP", "B", "SIM", "E402", "B905", "PERF401", "C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLC0415"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.pylint]
+max-args = 7
+max-branches = 12
+max-returns = 6
+max-statements = 50
 
 [tool.ruff.lint.per-file-ignores]
-# Marimo cells use trailing bare expressions for reactive display output.
-"notebooks/**/*.py" = ["B018"]
+# Marimo cells use trailing bare expressions for reactive display output and cell-scoped imports.
+"notebooks/**/*.py" = ["B018", "PLC0415"]
+"tests/**/*.py" = ["C901", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLC0415"]
 
 [tool.ty.src]
 exclude = [".agents", "build"]
@@ -34,3 +44,4 @@ exclude = [".agents", "build"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = ["--strict-markers", "--strict-config"]
+markers = ["slow: slower report rendering or simulation tests"]

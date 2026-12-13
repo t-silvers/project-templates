@@ -7,6 +7,7 @@ __pycache__/
 .ruff_cache/
 .agents/
 __marimo__/
+.quarto/
 build/
 data/scratch/
 mise.local.toml

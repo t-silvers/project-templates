@@ -25,7 +25,7 @@ copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dlt -d 
 # Standalone dbt-duckdb SQL transformation project
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dbt -d project_name="Warehouse Models"
 
-# Reproducible marimo notebook + LaTeX report
+# Reproducible Quarto manuscript + marimo notebook report
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=report -d project_name="Analysis Report"
 
 # Pure FP64 JAX scientific Python library

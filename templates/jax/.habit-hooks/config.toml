@@ -1,0 +1,23 @@
+plugins = ["python", "generic"]
+files = [
+  "**/*.py",
+  "!**/tests/**",
+  "!**/test_*.py",
+  "!**/site-packages/**",
+  "!**/.venv/**",
+  "!**/venv/**",
+  "!**/.agents/**",
+  "!**/openspec/**",
+]
+
+[smells.oversized-function]
+severity = "suggested"
+
+[smells.too-many-parameters]
+severity = "suggested"
+
+[smells.high-complexity]
+severity = "suggested"
+
+[smells.oversized-file]
+severity = "suggested"

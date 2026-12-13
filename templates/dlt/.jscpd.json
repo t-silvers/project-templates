@@ -1,0 +1,15 @@
+{
+  "threshold": 5,
+  "minLines": 10,
+  "minTokens": 80,
+  "path": ["."],
+  "ignore": [
+    "**/tests/**",
+    "**/.venv/**",
+    "**/.agents/**",
+    "**/openspec/**",
+    "**/data/**",
+    "**/uv.lock",
+    "**/apm.lock.yaml"
+  ]
+}

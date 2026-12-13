@@ -22,6 +22,11 @@ tasks:
     cmds:
       - uv run --locked pytest {{.CLI_ARGS}}
 
+  test:fast:
+    desc: Run fast unit tests (excluding slow markers)
+    cmds:
+      - uv run --locked pytest -m "not slow" {{.CLI_ARGS}}
+
   notebook:
     desc: Open the interactive marimo report notebook
     cmds:
@@ -33,24 +38,38 @@ tasks:
       - mkdir -p build
       - uv run --locked marimo export html notebooks/report.py -o build/report.html
 
-  paper:build:
-    desc: Compile paper/main.tex into build/main.pdf via latexmk
+  paper:md:
+    desc: Render paper/manuscript.qmd to GitHub-flavored Markdown in build/manuscript.md
     cmds:
-      - mkdir -p build
-      - latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build paper/main.tex
+      - quarto render paper/manuscript.qmd --to gfm
+
+  paper:tex:
+    desc: Render paper/manuscript.qmd to standalone Texifier-ready LaTeX in build/manuscript.tex
+    cmds:
+      - quarto render paper/manuscript.qmd --to latex
+
+  paper:pdf:
+    desc: Compile paper/manuscript.qmd into build/manuscript.pdf via Quarto and TinyTeX
+    cmds:
+      - quarto render paper/manuscript.qmd --to pdf
+
+  paper:build:
+    desc: Render Markdown, standalone LaTeX, and PDF manuscript artifacts into build/
+    cmds:
+      - quarto render paper/manuscript.qmd --to gfm,latex,pdf
 
   paper:clean:
-    desc: Remove compiled LaTeX artifacts (preserving exported notebooks)
+    desc: Remove compiled manuscript artifacts (preserving exported notebooks)
     cmds:
-      - rm -f build/main.*
+      - rm -f build/manuscript.*
 
   clean:
     desc: Remove all build artifacts
     cmds:
-      - rm -rf build
+      - rm -rf build paper/.quarto
 
   check:
-    desc: Run full offline check suite (lint, tests, and LaTeX build)
+    desc: Run full offline check suite (lint, tests, and Quarto manuscript build)
     cmds:
       - task: lint
       - task: test

@@ -55,8 +55,8 @@ templates:
 
   - name: report
     kind: starter
-    when_to_use: Reproducible analysis report combining reactive marimo notebooks and LaTeX manuscript compilation (tinytex + latexmk).
-    when_not_to_use: Reusable importable Python libraries (use python-pkg) or standalone data pipelines (use dlt or dbt).
+    when_to_use: Reproducible analysis report combining Quarto manuscripts (paper/manuscript.qmd -> .md, Texifier-ready .tex, and .pdf via tinytex) with reactive marimo notebooks. For paired white papers, consume an external library; for standalone research compendia with substantial custom code, add a typed src/<pkg>/ package alongside paper/ and notebooks/.
+    when_not_to_use: Pure reusable importable Python libraries without a manuscript (use python-pkg) or standalone data pipelines (use dlt or dbt).
     alternatives:
       - python-base
       - python-pkg

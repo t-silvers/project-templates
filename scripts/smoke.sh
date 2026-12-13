@@ -150,7 +150,9 @@ case "$target" in
     test -f "$dest/pyproject.toml"
     test -f "$dest/Taskfile.yml"
     test -f "$dest/notebooks/report.py"
-    test -f "$dest/paper/main.tex"
+    test -f "$dest/paper/_quarto.yml"
+    test -f "$dest/paper/manuscript.qmd"
+    test -f "$dest/paper/references.bib"
     ;;
   jax)
     test -f "$dest/mise.toml"
@@ -207,9 +209,13 @@ assert os.environ["DBT_TARGET"] == "dev"
     report)
       env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task notebook:export
       test -f build/report.html
-      test -f build/main.pdf
+      test -f build/manuscript.md
+      test -f build/manuscript.tex
+      test -f build/manuscript.pdf
       env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task paper:clean
-      test ! -e build/main.pdf
+      test ! -e build/manuscript.pdf
+      test ! -e build/manuscript.tex
+      test ! -e build/manuscript.md
       test -f build/report.html
       ;;
     jax)
