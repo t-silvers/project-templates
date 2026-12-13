@@ -43,11 +43,22 @@ run_plumb_fail_closed() {
   local name="$1"
   local dir="$2"
   env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb mise "$dir"
-  if [ "$name" = "dlt" ]; then
-    env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dlt "$dir"
-  elif [ "$name" = "dbt" ]; then
-    env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dbt "$dir"
-  fi
+  case "$name" in
+    python-base | python-pkg | jax | textual)
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb python "$dir"
+      ;;
+    dlt)
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dlt "$dir"
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb python "$dir"
+      ;;
+    dbt)
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb dbt "$dir"
+      ;;
+    report)
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb python "$dir"
+      env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb report "$dir"
+      ;;
+  esac
 }
 
 run_generated_checks() {
