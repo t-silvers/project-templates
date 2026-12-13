@@ -1,7 +1,7 @@
 min_version = "2026.9.7"
 
 [tools]
-"github:quarto-dev/quarto-cli" = { version = "1.11.9", asset_pattern = "*macos.tar.gz" }
+"github:quarto-dev/quarto-cli" = { version = "1.11.9", platforms = { macos-arm64 = { asset_pattern = "*macos.tar.gz" }, macos-x64 = { asset_pattern = "*macos.tar.gz" }, linux-x64 = { asset_pattern = "*linux-amd64.tar.gz" }, linux-arm64 = { asset_pattern = "*linux-arm64.tar.gz" } } }
 "pypi:check-jsonschema" = "0.40.0"
 python = "3.14"
 ruff = "0.17.6"

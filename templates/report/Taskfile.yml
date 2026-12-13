@@ -56,7 +56,9 @@ tasks:
   paper:build:
     desc: Render Markdown, standalone LaTeX, and PDF manuscript artifacts into build/
     cmds:
-      - quarto render paper/manuscript.qmd --to gfm,latex,pdf
+      - task: paper:md
+      - task: paper:tex
+      - task: paper:pdf
 
   paper:clean:
     desc: Remove compiled manuscript artifacts (preserving exported notebooks)
