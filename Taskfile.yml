@@ -8,14 +8,16 @@ tasks:
       - mise fmt
 
   lint:
-    desc: Validate formatting, schemas, workflows, scripts, and mise.toml
+    desc: Validate formatting, schemas, workflows, scripts, catalog, and mise.toml
     cmds:
       - biome ci
       - check-jsonschema -v --builtin-schema vendor.taskfile Taskfile.yml
       - check-jsonschema -v --builtin-schema vendor.renovate renovate.json
       - mise fmt --check
+      - bash -n scripts/check-catalog.sh
       - bash -n scripts/smoke.sh
-      - shellcheck scripts/smoke.sh
+      - shellcheck scripts/check-catalog.sh scripts/smoke.sh
+      - ./scripts/check-catalog.sh
       - jactionlint
       - zizmor --offline .
 

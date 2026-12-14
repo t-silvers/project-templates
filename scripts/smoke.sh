@@ -14,14 +14,8 @@ jactionlint_bin=$(mise -C "$repo_root" which jactionlint)
 zizmor_bin=$(mise -C "$repo_root" which zizmor)
 yq_bin=$(mise -C "$repo_root" which yq)
 
-# Enforce 1:1 parity between catalog.yaml entries and copier.yml template choices.
-catalog_names=$("$yq_bin" -r '.templates[].name' "$repo_root/catalog.yaml" | sort)
-copier_choices=$("$yq_bin" -r '.template.choices[]' "$repo_root/copier.yml" | sort)
-if [ "$catalog_names" != "$copier_choices" ]; then
-  echo "catalog.yaml and copier.yml template lists drifted!" >&2
-  diff -u <(printf '%s\n' "$catalog_names") <(printf '%s\n' "$copier_choices") >&2 || true
-  exit 1
-fi
+# Enforce 1:1 parity across catalog.yaml, copier.yml choices, and templates/* directories.
+"$repo_root/scripts/check-catalog.sh"
 
 kind=$(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .kind' "$repo_root/catalog.yaml")
 if [ -z "$kind" ]; then
