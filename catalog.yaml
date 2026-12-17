@@ -11,7 +11,7 @@ templates:
       - -d
       - template=python-base
       - -d
-      - project_name=Bus Arrival
+      - project_name=Smoke Base
 
   - name: python-pkg
     kind: starter
@@ -55,7 +55,7 @@ templates:
 
   - name: report
     kind: starter
-    when_to_use: Reproducible analysis report combining Quarto manuscripts (paper/manuscript.qmd -> .md, Texifier-ready .tex, and .pdf via tinytex) with reactive marimo notebooks. For paired white papers, consume an external library; for standalone research compendia with substantial custom code, add a typed src/<pkg>/ package alongside paper/ and notebooks/.
+    when_to_use: Reproducible analysis report combining Quarto manuscripts (paper/manuscript.qmd -> .md, standalone .tex, and .pdf via tinytex) with reactive marimo notebooks. For paired white papers, consume an external library; for standalone research compendia with substantial custom code, add a typed src/<pkg>/ package alongside paper/ and notebooks/.
     when_not_to_use: Pure reusable importable Python libraries without a manuscript (use python-pkg) or standalone data pipelines (use dlt or dbt).
     alternatives:
       - python-base

@@ -1,7 +1,7 @@
 min_version = "2026.9.7"
 
 [tools]
-rust = "1.100"
+rust = { version = "1.100", profile = "minimal", components = "rustfmt,clippy" }
 task = "3.55.0"
 
 [settings]

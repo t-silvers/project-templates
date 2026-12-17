@@ -44,7 +44,7 @@ tasks:
       - quarto render paper/manuscript.qmd --to gfm
 
   paper:tex:
-    desc: Render paper/manuscript.qmd to standalone Texifier-ready LaTeX in build/manuscript.tex
+    desc: Render paper/manuscript.qmd to standalone LaTeX in build/manuscript.tex
     cmds:
       - quarto render paper/manuscript.qmd --to latex
 

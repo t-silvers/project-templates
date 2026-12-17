@@ -127,7 +127,7 @@ case "$target" in
     test -f "$dest/mise.toml"
     test -f "$dest/pyproject.toml"
     test -f "$dest/Taskfile.yml"
-    test ! -e "$dest/src/bus_arrival/cli.py"
+    test ! -e "$dest/src/smoke_base/cli.py"
     test ! -e "$dest/tests/test_cli.py"
     if grep -q '^\[project\.scripts\]' "$dest/pyproject.toml"; then
       echo "python-base default (is_cli=false) must not emit [project.scripts]" >&2
@@ -302,18 +302,18 @@ assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
 if [ "$target" = "python-base" ]; then
   cli_dest="$tmp/python-base-cli"
   render_from_catalog python-base "$cli_dest" -d is_cli=true
-  test -f "$cli_dest/src/bus_arrival/cli.py"
+  test -f "$cli_dest/src/smoke_base/cli.py"
   test -f "$cli_dest/tests/test_cli.py"
   grep -q '^\[project\.scripts\]' "$cli_dest/pyproject.toml"
-  grep -qx 'bus-arrival = "bus_arrival.cli:main"' "$cli_dest/pyproject.toml"
+  grep -qx 'smoke-base = "smoke_base.cli:main"' "$cli_dest/pyproject.toml"
   git init -q "$cli_dest"
   git -C "$cli_dest" add -A
   git -C "$cli_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
   run_generated_checks "$cli_dest" "$tmp/mise-state-python-base-cli" "$tmp"
   (
     cd -- "$cli_dest"
-    test -x .venv/bin/bus-arrival
-    .venv/bin/bus-arrival
+    test -x .venv/bin/smoke-base
+    .venv/bin/smoke-base
     env -u DLT_DATA_DIR -u MISE_ENV UV_OFFLINE=1 MISE_STATE_DIR="$tmp/mise-state-python-base-cli" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task test
     dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
     if [ -n "$dirty" ]; then

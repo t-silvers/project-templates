@@ -14,13 +14,13 @@ Or pass flags to scaffold non-interactively into an empty directory (or a repo t
 
 ```sh
 # Lightweight Python app or utility (add `-d is_cli=true` for a CLI entrypoint)
-copier copy --defaults gh:t-silvers/project-templates <dest> -d template=python-base -d project_name="Bus Arrival"
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=python-base -d project_name="My App"
 
 # Publishable typed Python library (`py.typed` and `uv build`)
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=python-pkg -d project_name="My Library"
 
 # Standalone dlt extract-load pipeline
-copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dlt -d project_name="Xena Extract Load"
+copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dlt -d project_name="My Pipeline"
 
 # Standalone dbt + DuckDB SQL project
 copier copy --defaults gh:t-silvers/project-templates <dest> -d template=dbt -d project_name="Warehouse Models"
