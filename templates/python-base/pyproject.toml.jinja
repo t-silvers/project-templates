@@ -9,6 +9,11 @@ description = {{ ((description | trim) or (project_name | trim)) | to_json }}
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []
+{%- if is_cli %}
+
+[project.scripts]
+{{ project_slug }} = "{{ package_name }}.cli:main"
+{%- endif %}
 
 [dependency-groups]
 dev = [

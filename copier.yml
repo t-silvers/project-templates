@@ -10,7 +10,7 @@ _exclude:
 
 template:
   type: str
-  help: 'Template to scaffold (starters: python-base, python-pkg, dlt, dbt, report, jax, textual, shell; overlay: github)'
+  help: 'Template to scaffold (starters: python-base, python-pkg, dlt, dbt, report, jax, textual, shell, rust, go; overlay: github)'
   default: python-base
   choices:
     - python-base
@@ -21,6 +21,8 @@ template:
     - jax
     - textual
     - shell
+    - rust
+    - go
     - github
 
 project_name:
@@ -34,7 +36,7 @@ project_slug:
   when: "{{ template != 'github' }}"
   help: Repository and distribution slug (kebab-case)
   default: "{{ project_name | trim | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-|-$', '') }}"
-  validator: "{% if not (project_slug | regex_search('\\\\A[a-z0-9]([a-z0-9-]*[a-z0-9])?\\\\Z')) or project_slug == 'pytest' %}Must be non-empty lowercase kebab-case (a-z, 0-9, hyphens) and not 'pytest'.{% endif %}"
+  validator: "{% if not (project_slug | regex_search('\\\\A[a-z0-9]([a-z0-9-]*[a-z0-9])?\\\\Z')) or project_slug == 'pytest' or (template == 'rust' and (project_slug | regex_search('\\\\A[0-9]'))) %}Must be non-empty lowercase kebab-case (a-z, 0-9, hyphens), not 'pytest', and start with a letter for Rust crates.{% endif %}"
 
 description:
   type: str
@@ -70,3 +72,25 @@ dbt_project_name:
   help: dbt project and profile name (snake_case)
   default: "{{ project_slug | replace('-', '_') | regex_replace('^(?=[0-9])', 'dbt_') }}"
   validator: "{% if not (dbt_project_name | regex_search('\\\\A[a-z][a-z0-9_]*\\\\Z')) or dbt_project_name == 'config' %}Must be non-empty lowercase snake_case starting with a letter and not reserved 'config'.{% endif %}"
+
+is_cli:
+  type: bool
+  when: "{{ template == 'python-base' }}"
+  help: Include a typed CLI entrypoint (src/<package_name>/cli.py and [project.scripts])
+  default: false
+
+crate_kind:
+  type: str
+  when: "{{ template == 'rust' }}"
+  help: Rust crate layout (bin for CLI/binary, lib for reusable library)
+  default: bin
+  choices:
+    - bin
+    - lib
+
+go_module:
+  type: str
+  when: "{{ template == 'go' }}"
+  help: Go module path for go.mod (defaults to project_slug; pass e.g. github.com/owner/repo for remote modules)
+  default: '{{ project_slug }}'
+  validator: "{% if not (go_module | regex_search('\\\\A[A-Za-z0-9][A-Za-z0-9._~-]*(/[A-Za-z0-9][A-Za-z0-9._~-]*)*\\\\Z')) or '..' in go_module %}Must be a valid Go module path (slash-separated segments without whitespace or '..').{% endif %}"

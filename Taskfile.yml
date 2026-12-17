@@ -37,4 +37,6 @@ tasks:
       - ./scripts/smoke.sh jax
       - ./scripts/smoke.sh textual
       - ./scripts/smoke.sh shell
+      - ./scripts/smoke.sh rust
+      - ./scripts/smoke.sh go
       - ./scripts/smoke.sh github

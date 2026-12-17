@@ -1,0 +1,7 @@
+[package]
+name = "{{ project_slug }}"
+version = "0.1.0"
+edition = "2024"
+description = {{ ((description | trim) or (project_name | trim)) | to_json }}
+
+[dependencies]

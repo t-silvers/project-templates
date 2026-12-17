@@ -1,7 +1,7 @@
 templates:
   - name: python-base
     kind: starter
-    when_to_use: Lightweight Python app, CLI utility, or internal project using uv, ruff, ty, and pytest.
+    when_to_use: Lightweight Python app, CLI utility (optional is_cli=true entrypoint), or internal project using uv, ruff, ty, and pytest.
     when_not_to_use: Publishable libraries needing PEP 561 py.typed and wheel/sdist build checks (use python-pkg), or framework-specific EL/SQL pipelines (use dlt or dbt).
     alternatives:
       - python-pkg
@@ -95,14 +95,44 @@ templates:
   - name: shell
     kind: starter
     when_to_use: Python-free Bash utility or CLI scripting repository tested with Bats and linted with ShellCheck and shfmt.
-    when_not_to_use: Complex parsing, structured data manipulation, or rich API logic where Python is cleaner (use python-base).
+    when_not_to_use: Complex parsing, structured data manipulation, or rich API logic where Python, Rust, or Go is cleaner (use python-base, rust, or go).
     alternatives:
       - python-base
+      - rust
+      - go
     copier_args:
       - -d
       - template=shell
       - -d
       - project_name=Smoke Shell
+
+  - name: rust
+    kind: starter
+    when_to_use: Python-free Rust binary CLI (crate_kind=bin, default) or reusable library (crate_kind=lib) using Edition 2024, cargo fmt, clippy, and cargo test.
+    when_not_to_use: Lightweight shell wrappers (use shell), Go services or CLIs (use go), or Python apps and libraries (use python-base or python-pkg).
+    alternatives:
+      - go
+      - python-base
+      - shell
+    copier_args:
+      - -d
+      - template=rust
+      - -d
+      - project_name=Smoke Rust
+
+  - name: go
+    kind: starter
+    when_to_use: Python-free Go CLI or utility module using gofmt, go vet, go test, and GOTOOLCHAIN=local.
+    when_not_to_use: Rust binaries or libraries (use rust), lightweight shell wrappers (use shell), or Python apps and libraries (use python-base or python-pkg).
+    alternatives:
+      - rust
+      - python-base
+      - shell
+    copier_args:
+      - -d
+      - template=go
+      - -d
+      - project_name=Smoke Go
 
   - name: github
     kind: overlay

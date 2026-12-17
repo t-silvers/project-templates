@@ -1,0 +1,11 @@
+package main
+
+import "fmt"
+
+func greeting() string {
+	return {{ project_slug | to_json }}
+}
+
+func main() {
+	fmt.Println(greeting())
+}

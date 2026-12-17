@@ -1,0 +1,9 @@
+package main
+
+import "testing"
+
+func TestGreeting(t *testing.T) {
+	if got, want := greeting(), {{ project_slug | to_json }}; got != want {
+		t.Fatalf("greeting() = %q, want %q", got, want)
+	}
+}

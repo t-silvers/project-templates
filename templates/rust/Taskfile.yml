@@ -1,0 +1,26 @@
+version: '3'
+
+tasks:
+  format:
+    desc: Format Rust files and mise.toml
+    cmds:
+      - cargo fmt
+      - mise fmt
+
+  lint:
+    desc: Run formatting, clippy, and mise.toml checks
+    cmds:
+      - mise fmt --check
+      - cargo fmt --check
+      - cargo clippy --all-targets -- -D warnings
+
+  test:
+    desc: Run test suite
+    cmds:
+      - cargo test {{.CLI_ARGS}}
+
+  check:
+    desc: Run full offline check suite
+    cmds:
+      - task: lint
+      - task: test

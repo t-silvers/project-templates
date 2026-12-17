@@ -5,7 +5,7 @@ set -euo pipefail
 
 target="${1:-}"
 if [ -z "$target" ]; then
-  echo "Usage: $0 <python-base|python-pkg|dlt|dbt|report|jax|textual|shell|github>" >&2
+  echo "Usage: $0 <python-base|python-pkg|dlt|dbt|report|jax|textual|shell|rust|go|github>" >&2
   exit 2
 fi
 
@@ -26,17 +26,19 @@ fi
 render_from_catalog() {
   local name="$1"
   local out_dir="$2"
+  shift 2
   local args=()
   while IFS= read -r arg; do
     args+=("$arg")
   done < <(TARGET="$name" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .copier_args[]' "$repo_root/catalog.yaml")
-  mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD "${args[@]}" "$repo_root" "$out_dir"
+  mise -C "$repo_root" exec -- copier copy --defaults --vcs-ref=HEAD "${args[@]}" "$@" "$repo_root" "$out_dir"
 }
 
 run_plumb_fail_closed() {
   local name="$1"
   local dir="$2"
   env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb mise "$dir"
+  env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb taskfile "$dir"
   case "$name" in
     python-base | python-pkg | jax | textual)
       env -u DLT_DATA_DIR -u MISE_ENV mise -C "$repo_root" exec -- plumb python "$dir"
@@ -90,8 +92,8 @@ if [ "$kind" = "overlay" ]; then
     test -f "$dest/$f"
   done < <(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .files_created[]' "$repo_root/catalog.yaml")
 
-  # Verify github overlay composes cleanly onto rendered python-base and shell starters.
-  for base in python-base shell; do
+  # Verify github overlay composes cleanly onto rendered python-base, shell, rust, and go starters.
+  for base in python-base shell rust go; do
     combo="$tmp/combo-$base"
     render_from_catalog "$base" "$combo"
     while IFS= read -r f; do
@@ -125,6 +127,12 @@ case "$target" in
     test -f "$dest/mise.toml"
     test -f "$dest/pyproject.toml"
     test -f "$dest/Taskfile.yml"
+    test ! -e "$dest/src/bus_arrival/cli.py"
+    test ! -e "$dest/tests/test_cli.py"
+    if grep -q '^\[project\.scripts\]' "$dest/pyproject.toml"; then
+      echo "python-base default (is_cli=false) must not emit [project.scripts]" >&2
+      exit 1
+    fi
     ;;
   python-pkg)
     test -f "$dest/mise.toml"
@@ -178,6 +186,33 @@ case "$target" in
     test -f "$dest/tests/smoke.bats"
     if grep -Eq 'python|uv|pypi:' "$dest/mise.toml"; then
       echo "shell starter mise.toml must remain Python-free" >&2
+      exit 1
+    fi
+    ;;
+  rust)
+    test -f "$dest/mise.toml"
+    test -f "$dest/Cargo.toml"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/src/main.rs"
+    test ! -e "$dest/src/lib.rs"
+    if grep -Eq 'python|uv|pypi:' "$dest/mise.toml"; then
+      echo "rust starter mise.toml must remain Python-free" >&2
+      exit 1
+    fi
+    if grep -qx '/Cargo\.lock' "$dest/.gitignore"; then
+      echo "rust bin starter .gitignore must not ignore /Cargo.lock" >&2
+      exit 1
+    fi
+    ;;
+  go)
+    test -f "$dest/mise.toml"
+    test -f "$dest/go.mod"
+    test -f "$dest/Taskfile.yml"
+    test -f "$dest/main.go"
+    test -f "$dest/main_test.go"
+    grep -qx 'module smoke-go' "$dest/go.mod"
+    if grep -Eq 'python|uv|pypi:' "$dest/mise.toml"; then
+      echo "go starter mise.toml must remain Python-free" >&2
       exit 1
     fi
     ;;
@@ -236,15 +271,104 @@ assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
     textual)
       test -x .venv/bin/smoke-textual
       ;;
+    rust)
+      test -f Cargo.lock
+      ;;
+    go)
+      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- go build .
+      test -x ./smoke-go
+      ;;
   esac
-  # Ensure generated build/test/cache artifacts are fully covered by .gitignore (only uv.lock may be untracked).
-  dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
+  # Ensure generated build/test/cache artifacts are fully covered by .gitignore.
+  case "$target" in
+    rust)
+      dirty=$(git status --porcelain | grep -v '^?? Cargo\.lock$' || true)
+      ;;
+    go | shell)
+      dirty=$(git status --porcelain || true)
+      ;;
+    *)
+      dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
+      ;;
+  esac
   if [ -n "$dirty" ]; then
     echo "Unexpected untracked or modified files after checks in $target:" >&2
     printf '%s\n' "$dirty" >&2
     exit 1
   fi
 )
+
+# Verify structural toggle variants on python-base (is_cli=true), rust (crate_kind=lib), and go (custom go_module).
+if [ "$target" = "python-base" ]; then
+  cli_dest="$tmp/python-base-cli"
+  render_from_catalog python-base "$cli_dest" -d is_cli=true
+  test -f "$cli_dest/src/bus_arrival/cli.py"
+  test -f "$cli_dest/tests/test_cli.py"
+  grep -q '^\[project\.scripts\]' "$cli_dest/pyproject.toml"
+  grep -qx 'bus-arrival = "bus_arrival.cli:main"' "$cli_dest/pyproject.toml"
+  git init -q "$cli_dest"
+  git -C "$cli_dest" add -A
+  git -C "$cli_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
+  run_generated_checks "$cli_dest" "$tmp/mise-state-python-base-cli" "$tmp"
+  (
+    cd -- "$cli_dest"
+    test -x .venv/bin/bus-arrival
+    .venv/bin/bus-arrival
+    env -u DLT_DATA_DIR -u MISE_ENV UV_OFFLINE=1 MISE_STATE_DIR="$tmp/mise-state-python-base-cli" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task test
+    dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
+    if [ -n "$dirty" ]; then
+      echo "Unexpected untracked or modified files after checks in python-base (is_cli=true):" >&2
+      printf '%s\n' "$dirty" >&2
+      exit 1
+    fi
+  )
+  run_plumb_fail_closed python-base "$cli_dest"
+fi
+
+if [ "$target" = "rust" ]; then
+  lib_dest="$tmp/rust-lib"
+  render_from_catalog rust "$lib_dest" -d crate_kind=lib -d 'description=Edge "Quoted" \path'
+  test -f "$lib_dest/Cargo.toml"
+  test -f "$lib_dest/src/lib.rs"
+  test ! -e "$lib_dest/src/main.rs"
+  grep -qx '/Cargo\.lock' "$lib_dest/.gitignore"
+  git init -q "$lib_dest"
+  git -C "$lib_dest" add -A
+  git -C "$lib_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
+  run_generated_checks "$lib_dest" "$tmp/mise-state-rust-lib" "$tmp"
+  (
+    cd -- "$lib_dest"
+    dirty=$(git status --porcelain || true)
+    if [ -n "$dirty" ]; then
+      echo "Unexpected untracked or modified files after checks in rust (crate_kind=lib):" >&2
+      printf '%s\n' "$dirty" >&2
+      exit 1
+    fi
+  )
+  run_plumb_fail_closed rust "$lib_dest"
+fi
+
+if [ "$target" = "go" ]; then
+  mod_dest="$tmp/go-mod"
+  render_from_catalog go "$mod_dest" -d go_module=github.com/example/custom-go
+  grep -qx 'module github.com/example/custom-go' "$mod_dest/go.mod"
+  git init -q "$mod_dest"
+  git -C "$mod_dest" add -A
+  git -C "$mod_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
+  run_generated_checks "$mod_dest" "$tmp/mise-state-go-mod" "$tmp"
+  (
+    cd -- "$mod_dest"
+    env MISE_STATE_DIR="$tmp/mise-state-go-mod" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- go build .
+    test -x ./custom-go
+    dirty=$(git status --porcelain || true)
+    if [ -n "$dirty" ]; then
+      echo "Unexpected untracked or modified files after checks in go (custom go_module):" >&2
+      printf '%s\n' "$dirty" >&2
+      exit 1
+    fi
+  )
+  run_plumb_fail_closed go "$mod_dest"
+fi
 
 # Verify special-character escaping (quotes, LaTeX metacharacters) on report and textual starters.
 if [ "$target" = "report" ] || [ "$target" = "textual" ]; then

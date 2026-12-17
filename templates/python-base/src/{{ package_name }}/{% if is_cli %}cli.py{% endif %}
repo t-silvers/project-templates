@@ -1,0 +1,9 @@
+"""Command-line interface entry point."""
+
+from collections.abc import Sequence
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the CLI and return a process exit code."""
+    _ = argv
+    return 0

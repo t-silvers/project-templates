@@ -1,0 +1,11 @@
+min_version = "2026.9.7"
+
+[tools]
+go = "1.27"
+task = "3.55.0"
+
+[settings]
+experimental = true
+
+[env]
+GOTOOLCHAIN = "local"

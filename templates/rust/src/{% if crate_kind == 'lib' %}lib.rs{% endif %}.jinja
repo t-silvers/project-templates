@@ -1,0 +1,13 @@
+pub fn greeting() -> &'static str {
+    {{ project_slug | to_json }}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greeting_matches_project_slug() {
+        assert_eq!(greeting(), {{ project_slug | to_json }});
+    }
+}

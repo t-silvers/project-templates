@@ -1,0 +1,10 @@
+.DS_Store
+.task/
+.agents/
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
+/{{ project_slug }}
+{% if go_module.split('/')[-1] != project_slug -%}
+/{{ go_module.split('/')[-1] }}
+{% endif -%}

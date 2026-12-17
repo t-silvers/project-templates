@@ -1,0 +1,10 @@
+.DS_Store
+.task/
+.agents/
+mise.local.toml
+mise.*.local.toml
+.miserc.local.toml
+/target
+{% if crate_kind == 'lib' -%}
+/Cargo.lock
+{% endif -%}

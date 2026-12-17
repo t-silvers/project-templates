@@ -1,7 +1,7 @@
 min_version = "2026.9.7"
 
 [tools]
-"go:github.com/t-silvers/plumb/cmd/plumb" = "0.4.0"
+"go:github.com/t-silvers/plumb/cmd/plumb" = "0.7.0"
 "pypi:check-jsonschema" = "0.40.0"
 "pypi:copier" = "9.19.1"
 ast-grep = "0.51.3"

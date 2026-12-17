@@ -1,0 +1,17 @@
+# {{ project_name | trim }}
+{%- if description | trim %}
+
+{{ description | trim }}
+{%- endif %}
+
+## Setup
+
+```sh
+mise trust && mise install
+```
+
+## Verification
+
+```sh
+task check
+```
