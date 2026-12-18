@@ -5,3 +5,6 @@ edition = "2024"
 description = {{ ((description | trim) or (project_name | trim)) | to_json }}
 
 [dependencies]
+
+[lints.rust]
+unreachable_pub = "warn"

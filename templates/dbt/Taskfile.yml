@@ -33,9 +33,13 @@ tasks:
     desc: Run dbt build and schema tests against scratch dev DuckDB
     cmds:
       - task: build:dev
+        vars:
+          CLI_ARGS: '{{.CLI_ARGS}}'
 
   check:
     desc: Run full offline check suite
     cmds:
       - task: lint
       - task: test
+        vars:
+          CLI_ARGS: ''

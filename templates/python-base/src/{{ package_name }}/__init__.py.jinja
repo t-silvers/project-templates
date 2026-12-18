@@ -1,1 +1,9 @@
 """{{ ((description | trim) or (project_name | trim)).rstrip('.') | replace('\\', '\\\\') | replace('"', '\\"') }}."""
+{%- if is_cli %}
+
+# Keep CLI modules internal unless intentionally re-exported here.
+__all__: list[str] = []
+{%- else %}
+
+__all__: list[str] = []
+{%- endif %}

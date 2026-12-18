@@ -24,3 +24,5 @@ tasks:
     cmds:
       - task: lint
       - task: test
+        vars:
+          CLI_ARGS: ''
