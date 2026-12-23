@@ -2,9 +2,36 @@
 name = "{{ project_slug }}"
 version = "0.1.0"
 edition = "2024"
+resolver = "3"
+rust-version = "1.100"
 description = {{ ((description | trim) or (project_name | trim)) | to_json }}
+publish = false
+include = [
+    "/src/**/*",
+    "/Cargo.toml",
+{%- if crate_kind == 'bin' %}
+    "/Cargo.lock",
+{%- endif %}
+    "/README.md",
+]
 
 [dependencies]
 
 [lints.rust]
+unsafe_code = "forbid"
 unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.dev]
+debug = 1
+{%- if crate_kind == 'bin' %}
+
+[profile.dist]
+inherits = "release"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+{%- endif %}

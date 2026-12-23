@@ -8,11 +8,17 @@ tasks:
       - mise fmt
 
   lint:
-    desc: Run formatting, clippy, and mise.toml checks
+    desc: Run formatting, cargo-deny sources, clippy, and mise.toml checks
     cmds:
       - mise fmt --check
+      - cargo deny --offline check sources
       - cargo fmt --check
       - cargo clippy --all-targets -- -D warnings
+
+  deny:
+    desc: Check Cargo dependency sources and RustSec advisories
+    cmds:
+      - cargo deny check sources advisories
 
   test:
     desc: Run test suite

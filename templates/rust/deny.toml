@@ -1,0 +1,11 @@
+# cargo-deny configuration. Local `task lint` checks `sources` offline;
+# `task deny` checks both `sources` and RustSec `advisories` online.
+
+[advisories]
+db-urls = ["https://github.com/rustsec/advisory-db"]
+yanked = "warn"
+
+[sources]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+unknown-git = "deny"
+unknown-registry = "deny"

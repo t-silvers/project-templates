@@ -10,9 +10,10 @@ concurrency:
   group: '${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}'
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   ci:
+    permissions:
+      contents: read
     uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@92b07c9b9d82e2e130d867067fafc60f1c759eda # v0.5.1

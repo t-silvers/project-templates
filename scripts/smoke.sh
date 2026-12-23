@@ -222,9 +222,13 @@ case "$target" in
   rust)
     test -f "$dest/mise.toml"
     test -f "$dest/Cargo.toml"
+    test -f "$dest/deny.toml"
     test -f "$dest/Taskfile.yml"
     test -f "$dest/src/main.rs"
     test ! -e "$dest/src/lib.rs"
+    grep -qx 'resolver = "3"' "$dest/Cargo.toml"
+    grep -qx 'publish = false' "$dest/Cargo.toml"
+    grep -qx '\[profile\.dist\]' "$dest/Cargo.toml"
     if grep -Eq 'python|uv|pypi:' "$dest/mise.toml"; then
       echo "rust starter mise.toml must remain Python-free" >&2
       exit 1
@@ -303,6 +307,15 @@ assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
       ;;
     rust)
       test -f Cargo.lock
+      pkg_files=$(run_isolated_mise "$tmp/mise-state" exec -- cargo package --list --allow-dirty --offline)
+      grep -qx 'Cargo.toml' <<<"$pkg_files"
+      grep -qx 'Cargo.lock' <<<"$pkg_files"
+      grep -qx 'README.md' <<<"$pkg_files"
+      grep -qx 'src/main.rs' <<<"$pkg_files"
+      if grep -Eq '^(Taskfile\.yml|mise\.toml|deny\.toml)$' <<<"$pkg_files"; then
+        echo "rust bin cargo package must exclude Taskfile.yml, mise.toml, and deny.toml" >&2
+        exit 1
+      fi
       ;;
     go)
       run_isolated_mise "$tmp/mise-state" exec -- go build .
@@ -359,8 +372,15 @@ if [ "$target" = "rust" ]; then
   lib_dest="$tmp/rust-lib"
   render_from_catalog rust "$lib_dest" -d crate_kind=lib -d 'description=Edge "Quoted" \path'
   test -f "$lib_dest/Cargo.toml"
+  test -f "$lib_dest/deny.toml"
   test -f "$lib_dest/src/lib.rs"
   test ! -e "$lib_dest/src/main.rs"
+  grep -qx 'resolver = "3"' "$lib_dest/Cargo.toml"
+  grep -qx 'publish = false' "$lib_dest/Cargo.toml"
+  if grep -qx '\[profile\.dist\]' "$lib_dest/Cargo.toml"; then
+    echo "rust lib Cargo.toml must not emit [profile.dist]" >&2
+    exit 1
+  fi
   grep -qx '/Cargo\.lock' "$lib_dest/.gitignore"
   git init -q "$lib_dest"
   git -C "$lib_dest" add -A
@@ -368,6 +388,14 @@ if [ "$target" = "rust" ]; then
   run_generated_checks "$lib_dest" "$tmp/mise-state-rust-lib"
   (
     cd -- "$lib_dest"
+    pkg_files=$(run_isolated_mise "$tmp/mise-state-rust-lib" exec -- cargo package --list --allow-dirty --offline)
+    grep -qx 'Cargo.toml' <<<"$pkg_files"
+    grep -qx 'README.md' <<<"$pkg_files"
+    grep -qx 'src/lib.rs' <<<"$pkg_files"
+    if grep -Eq '^(Taskfile\.yml|mise\.toml|deny\.toml)$' <<<"$pkg_files"; then
+      echo "rust lib cargo package must exclude Taskfile.yml, mise.toml, and deny.toml" >&2
+      exit 1
+    fi
     dirty=$(git status --porcelain || true)
     if [ -n "$dirty" ]; then
       echo "Unexpected untracked or modified files after checks in rust (crate_kind=lib):" >&2

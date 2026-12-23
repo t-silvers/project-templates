@@ -108,7 +108,7 @@ templates:
 
   - name: rust
     kind: starter
-    when_to_use: Python-free Rust binary CLI (crate_kind=bin, default) or reusable library (crate_kind=lib) using Edition 2024, cargo fmt, clippy, and cargo test.
+    when_to_use: Python-free Rust binary CLI (crate_kind=bin, default) or reusable library (crate_kind=lib) using Edition 2024, cargo-deny, cargo fmt, clippy, and cargo test.
     when_not_to_use: Lightweight shell wrappers (use shell), Go services or CLIs (use go), or Python apps and libraries (use python-base or python-pkg).
     alternatives:
       - go
