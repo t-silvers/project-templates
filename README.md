@@ -69,6 +69,14 @@ copier copy --defaults gh:t-silvers/project-templates <repo-dir> -d template=git
    ```sh
    cd <dest> && git init && mise trust && mise install
    ```
+
+   If the repo uses CI (such as the `github` overlay) or should pin exact cross-platform tool versions and checksums, generate and commit `mise.lock` (and `.mise/locks/` for Python starters):
+
+   ```sh
+   mise lock --platform linux-x64,macos-arm64
+   ```
+
+   (Once `mise.lock` is committed, `mise install` honors it automatically and `jdx/mise-action` enforces `mise install --locked` in CI.)
 4. For Python starters (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`), create the virtualenv and lockfile:
 
    ```sh
@@ -107,7 +115,7 @@ For full guidance on choosing between templates (including structured metadata f
 
 - [`copier.yml`](copier.yml): Template choices and prompt validation. Templates use pure static Jinja (no post-copy `_tasks` or custom extensions), so `copier --trust` is never required.
 - [`catalog.yaml`](catalog.yaml): Template index kept in sync with `copier.yml` and `templates/`, and used directly by [`scripts/smoke.sh`](scripts/smoke.sh).
-- `templates/`: Individual starters (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`, `shell`, `rust`, `go`) and the `github` overlay. Each starter keeps a plain `mise.toml` (not `.jinja`) so Renovate can update pinned tool versions automatically.
+- `templates/`: Individual starters (`python-base`, `python-pkg`, `dlt`, `dbt`, `report`, `jax`, `textual`, `shell`, `rust`, `go`) and the `github` overlay. Each starter keeps a plain `mise.toml` (not `.jinja`) with portable version intent (`"latest"` for dev CLIs, minor selectors for core runtimes); generated projects commit `mise.lock` (and `.mise/locks/` where applicable) for deterministic locked installs.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml): Runs repo lint checks plus an 11-target smoke test matrix across every template.
 
 ## Developing this repository

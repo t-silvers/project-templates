@@ -18,8 +18,7 @@ tasks:
       - bash -n scripts/smoke.sh
       - shellcheck scripts/check-catalog.sh scripts/smoke.sh
       - ./scripts/check-catalog.sh
-      - jactionlint
-      - zizmor --offline .
+      - arbitre
 
   check:
     desc: Run full offline check suite

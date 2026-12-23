@@ -15,4 +15,4 @@ permissions:
 
 jobs:
   ci:
-    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@582d9cd8f743d7c7fcf7f83d19d4e2b21fc6ed25 # v0.5.0
+    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@92b07c9b9d82e2e130d867067fafc60f1c759eda # v0.5.1

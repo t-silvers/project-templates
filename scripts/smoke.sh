@@ -10,8 +10,7 @@ if [ -z "$target" ]; then
 fi
 
 repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
-jactionlint_bin=$(mise -C "$repo_root" which jactionlint)
-zizmor_bin=$(mise -C "$repo_root" which zizmor)
+arbitre_bin=$(mise -C "$repo_root" which arbitre)
 yq_bin=$(mise -C "$repo_root" which yq)
 
 # Enforce 1:1 parity across catalog.yaml, copier.yml choices, and templates/* directories.
@@ -57,23 +56,48 @@ run_plumb_fail_closed() {
   esac
 }
 
+# Run mise inside a generated project without inheriting host global config or parent mise.toml files.
+# MISE_DATA_DIR and MISE_CACHE_DIR stay shared with the host/CI runner so pre-installed tools (including
+# uv for `mise lock` on pypi: tools) and download caches are reused across checks.
+run_isolated_mise() {
+  local state_dir="$1"
+  shift
+  env -u DLT_DATA_DIR -u MISE_ENV \
+    CI=1 \
+    MISE_CEILING_PATHS="$tmp" \
+    MISE_CONFIG_DIR="$mise_config_dir" \
+    MISE_GLOBAL_CONFIG_FILE="$mise_global_config" \
+    MISE_STATE_DIR="$state_dir" \
+    MISE_TRUSTED_CONFIG_PATHS="$tmp" \
+    mise "$@"
+}
+
 run_generated_checks() {
   local dir="$1"
   local state_dir="$2"
-  local trusted_root="$3"
+  local mode="${3:-install}"
   (
     cd -- "$dir"
-    env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise install
-    if [ -f pyproject.toml ]; then
-      env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv lock
-      env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- uv sync --locked
+    if [ "$mode" = "lock" ]; then
+      run_isolated_mise "$state_dir" lock --platform linux-x64,macos-arm64
+      run_isolated_mise "$state_dir" install --locked
+    else
+      run_isolated_mise "$state_dir" install
     fi
-    env -u DLT_DATA_DIR -u MISE_ENV MISE_STATE_DIR="$state_dir" MISE_TRUSTED_CONFIG_PATHS="$trusted_root" mise exec -- task check
+    if [ -f pyproject.toml ]; then
+      run_isolated_mise "$state_dir" exec -- uv lock
+      run_isolated_mise "$state_dir" exec -- uv sync --locked
+    fi
+    run_isolated_mise "$state_dir" exec -- task check
   )
 }
 
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
+mise_config_dir="$tmp/mise-config"
+mise_global_config="$tmp/mise-global.toml"
+mkdir -p "$mise_config_dir"
+: >"$mise_global_config"
 
 dest="$tmp/$target"
 render_from_catalog "$target" "$dest"
@@ -104,12 +128,18 @@ if [ "$kind" = "overlay" ]; then
       test -f "$combo/$f"
     done < <(TARGET="$target" "$yq_bin" -r '.templates[] | select(.name == strenv(TARGET)) | .files_created[]' "$repo_root/catalog.yaml")
     git init -q "$combo"
-    run_generated_checks "$combo" "$tmp/mise-state-$base" "$tmp"
+    run_generated_checks "$combo" "$tmp/mise-state-$base" lock
     (
       cd -- "$combo"
       test ! -e renovate.json
-      "$jactionlint_bin"
-      "$zizmor_bin" --offline .
+      test -f mise.lock
+      if [ "$base" = "python-base" ]; then
+        test -d .mise/locks/pypi-check-jsonschema
+        grep -qx '.*: text: unset' < <(git check-attr text .mise/locks/pypi-check-jsonschema/x/uv.lock)
+      else
+        test ! -e .mise/locks
+      fi
+      "$arbitre_bin" -c "$repo_root/.github/arbitre.yaml"
     )
     run_plumb_fail_closed "$base" "$combo"
   done
@@ -221,18 +251,18 @@ esac
 git init -q "$dest"
 git -C "$dest" add -A
 git -C "$dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
-run_generated_checks "$dest" "$tmp/mise-state" "$tmp"
+run_generated_checks "$dest" "$tmp/mise-state"
 
 (
   cd -- "$dest"
   case "$target" in
     python-pkg)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task build
+      run_isolated_mise "$tmp/mise-state" exec -- task build
       test -n "$(find dist -name '*.whl' -print -quit)"
       test -n "$(find dist -name '*.tar.gz' -print -quit)"
       ;;
     dlt)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise -E dev exec -- python -c '
+      run_isolated_mise "$tmp/mise-state" -E dev exec -- python -c '
 import os
 assert os.environ["DLT_DATA_DIR"].endswith("/data/scratch"), os.environ["DLT_DATA_DIR"]
 assert os.environ["DLT_LOCAL_DIR"].endswith("/data/scratch"), os.environ["DLT_LOCAL_DIR"]
@@ -240,29 +270,29 @@ assert os.environ["PIPELINES__SMOKE_DLT__REFRESH"] == "drop_sources"
 '
       ;;
     dbt)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise -E dev exec -- python -c '
+      run_isolated_mise "$tmp/mise-state" -E dev exec -- python -c '
 import os
 assert os.environ["DBT_DUCKDB_PATH"].endswith("/data/scratch/dev.duckdb"), os.environ["DBT_DUCKDB_PATH"]
 assert os.environ["DBT_TARGET"] == "dev"
 '
       ;;
     report)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task notebook:export
+      run_isolated_mise "$tmp/mise-state" exec -- task notebook:export
       test -f build/report.html
       test -f build/manuscript.md
       test -f build/manuscript.tex
       test -f build/manuscript.pdf
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task paper:clean
+      run_isolated_mise "$tmp/mise-state" exec -- task paper:clean
       test ! -e build/manuscript.pdf
       test ! -e build/manuscript.tex
       test ! -e build/manuscript.md
       test -f build/report.html
       ;;
     jax)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task build
+      run_isolated_mise "$tmp/mise-state" exec -- task build
       test -n "$(find dist -name '*.whl' -print -quit)"
       test -n "$(find dist -name '*.tar.gz' -print -quit)"
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- python -c '
+      run_isolated_mise "$tmp/mise-state" exec -- python -c '
 import os
 assert os.environ["JAX_ENABLE_X64"] == "true", os.environ["JAX_ENABLE_X64"]
 assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
@@ -275,7 +305,7 @@ assert os.environ["JAX_COMPILATION_CACHE_DIR"].endswith("/.local/jax-cache")
       test -f Cargo.lock
       ;;
     go)
-      env MISE_STATE_DIR="$tmp/mise-state" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- go build .
+      run_isolated_mise "$tmp/mise-state" exec -- go build .
       test -x ./smoke-go
       ;;
   esac
@@ -309,12 +339,12 @@ if [ "$target" = "python-base" ]; then
   git init -q "$cli_dest"
   git -C "$cli_dest" add -A
   git -C "$cli_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
-  run_generated_checks "$cli_dest" "$tmp/mise-state-python-base-cli" "$tmp"
+  run_generated_checks "$cli_dest" "$tmp/mise-state-python-base-cli"
   (
     cd -- "$cli_dest"
     test -x .venv/bin/smoke-base
     .venv/bin/smoke-base
-    env -u DLT_DATA_DIR -u MISE_ENV UV_OFFLINE=1 MISE_STATE_DIR="$tmp/mise-state-python-base-cli" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- task test
+    UV_OFFLINE=1 run_isolated_mise "$tmp/mise-state-python-base-cli" exec -- task test
     dirty=$(git status --porcelain | grep -v '^?? uv\.lock$' || true)
     if [ -n "$dirty" ]; then
       echo "Unexpected untracked or modified files after checks in python-base (is_cli=true):" >&2
@@ -335,7 +365,7 @@ if [ "$target" = "rust" ]; then
   git init -q "$lib_dest"
   git -C "$lib_dest" add -A
   git -C "$lib_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
-  run_generated_checks "$lib_dest" "$tmp/mise-state-rust-lib" "$tmp"
+  run_generated_checks "$lib_dest" "$tmp/mise-state-rust-lib"
   (
     cd -- "$lib_dest"
     dirty=$(git status --porcelain || true)
@@ -355,10 +385,10 @@ if [ "$target" = "go" ]; then
   git init -q "$mod_dest"
   git -C "$mod_dest" add -A
   git -C "$mod_dest" -c user.name=smoke -c user.email=smoke@example.com commit -q -m "init"
-  run_generated_checks "$mod_dest" "$tmp/mise-state-go-mod" "$tmp"
+  run_generated_checks "$mod_dest" "$tmp/mise-state-go-mod"
   (
     cd -- "$mod_dest"
-    env MISE_STATE_DIR="$tmp/mise-state-go-mod" MISE_TRUSTED_CONFIG_PATHS="$tmp" mise exec -- go build .
+    run_isolated_mise "$tmp/mise-state-go-mod" exec -- go build .
     test -x ./custom-go
     dirty=$(git status --porcelain || true)
     if [ -n "$dirty" ]; then
@@ -380,7 +410,7 @@ if [ "$target" = "report" ] || [ "$target" = "textual" ]; then
     -d 'description=Edge $10 & 50% #2 _test_ \path {ok}' \
     "$repo_root" "$edge"
   git init -q "$edge"
-  run_generated_checks "$edge" "$tmp/mise-state-$target-edge" "$tmp"
+  run_generated_checks "$edge" "$tmp/mise-state-$target-edge"
 fi
 
 run_plumb_fail_closed "$target" "$dest"
