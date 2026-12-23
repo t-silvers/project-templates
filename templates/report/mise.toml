@@ -1,20 +1,14 @@
-min_version = "2026.9.7"
+min_version = "2026.12.11"
 
 [tools]
-"github:quarto-dev/quarto-cli" = { version = "1.11.9", platforms = { macos-arm64 = { asset_pattern = "*macos.tar.gz" }, macos-x64 = { asset_pattern = "*macos.tar.gz" }, linux-x64 = { asset_pattern = "*linux-amd64.tar.gz" }, linux-arm64 = { asset_pattern = "*linux-arm64.tar.gz" } } }
-"pypi:check-jsonschema" = "0.40.0"
+"github:quarto-dev/quarto-cli" = { version = "latest", platforms = { macos-arm64 = { asset_pattern = "*macos.tar.gz" }, macos-x64 = { asset_pattern = "*macos.tar.gz" }, linux-x64 = { asset_pattern = "*linux-amd64.tar.gz" }, linux-arm64 = { asset_pattern = "*linux-arm64.tar.gz" } } }
+"pypi:check-jsonschema" = "latest"
 python = "3.14"
-ruff = "0.17.6"
-task = "3.55.0"
-tinytex = "2026.11"
-ty = "0.0.111"
-uv = "0.13.10"
-
-[settings]
-experimental = true
-
-[settings.pypi]
-uvx = true
+ruff = "latest"
+task = "latest"
+tinytex = "latest"
+ty = "latest"
+uv = "latest"
 
 [settings.python]
 uv_venv_auto = "source"

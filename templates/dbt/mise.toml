@@ -1,16 +1,10 @@
-min_version = "2026.9.7"
+min_version = "2026.12.11"
 
 [tools]
-"pypi:check-jsonschema" = "0.40.0"
+"pypi:check-jsonschema" = "latest"
 python = "3.14"
-task = "3.55.0"
-uv = "0.13.10"
-
-[settings]
-experimental = true
-
-[settings.pypi]
-uvx = true
+task = "latest"
+uv = "latest"
 
 [settings.python]
 uv_venv_auto = "source"
