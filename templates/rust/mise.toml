@@ -1,5 +1,6 @@
 min_version = "2026.12.11"
 
 [tools]
+cargo-deny = "latest"
 rust = { version = "1.100", profile = "minimal", components = "rustfmt,clippy" }
 task = "latest"
