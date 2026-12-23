@@ -1,27 +1,21 @@
-min_version = "2026.9.7"
+min_version = "2026.12.11"
 
 [tools]
-"go:github.com/t-silvers/plumb/cmd/plumb" = "0.7.0"
-"pypi:check-jsonschema" = "0.40.0"
-"pypi:copier" = "9.19.1"
-ast-grep = "0.51.3"
-biome = "2.6.9"
+ast-grep = "latest"
+biome = "latest"
 go = "1.27"
-jactionlint = "2.7.0"
+"go:github.com/t-silvers/plumb/cmd/plumb" = "latest"
+jactionlint = "2"
+"pypi:check-jsonschema" = "latest"
+"pypi:copier" = "latest"
 python = "3.14"
-ruff = "0.17.6"
-shellcheck = "0.11.0"
-task = "3.55.0"
-ty = "0.0.111"
-uv = "0.13.10"
-yq = "4.54.3"
-zizmor = "1.33.1"
-
-[settings]
-experimental = true
-
-[settings.pypi]
-uvx = true
+ruff = "latest"
+shellcheck = "latest"
+task = "latest"
+ty = "latest"
+uv = "latest"
+yq = "latest"
+zizmor = "latest"
 
 [env]
 GOTOOLCHAIN = "local"
