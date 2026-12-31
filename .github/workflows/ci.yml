@@ -15,7 +15,9 @@ permissions:
 
 jobs:
   ci:
-    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@dea5609ab231300eb8ea1bac6f72564d1f8a892c # v0.6.0
+    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@0cf261333f65fb4201d60e221e3deaae43897067 # v0.7.0
+    with:
+      command: bash -n scripts/check-catalog.sh && bash -n scripts/smoke.sh && shellcheck scripts/check-catalog.sh scripts/smoke.sh && ./scripts/check-catalog.sh
 
   smoke:
     name: Smoke (${{ matrix.target }})

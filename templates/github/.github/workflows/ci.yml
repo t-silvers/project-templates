@@ -16,4 +16,4 @@ jobs:
   ci:
     permissions:
       contents: read
-    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@dea5609ab231300eb8ea1bac6f72564d1f8a892c # v0.6.0
+    uses: t-silvers/github-actions/.github/workflows/reusable-ci.yml@92b07c9b9d82e2e130d867067fafc60f1c759eda # v0.5.1

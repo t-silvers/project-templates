@@ -1,13 +1,8 @@
-min_version = "2026.12.11"
-
 [tools]
-arbitre = "3"
 ast-grep = "latest"
 biome = "latest"
 go = "1.27"
-"go:github.com/t-silvers/plumb/cmd/plumb" = "latest"
 "pypi:check-jsonschema" = "latest"
-"pypi:copier" = "latest"
 python = "3.14"
 ruff = "latest"
 shellcheck = "latest"
@@ -15,6 +10,17 @@ task = "latest"
 ty = "latest"
 uv = "latest"
 yq = "latest"
+"pypi:copier" = "latest"
+
+[tools."go:github.com/t-silvers/plumb/cmd/plumb"]
+version = "latest"
+os = ["darwin"]
+
+[settings]
+minimum_release_age = "30d"
+
+[settings.pypi]
+uvx = true
 
 [env]
 GOTOOLCHAIN = "local"
